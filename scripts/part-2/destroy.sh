@@ -48,7 +48,9 @@ LOCATIONS="$(tf_output_json registered_locations | jq -r 'join(" ")')"
 PERSONA_ARNS="$(jq -r '[.[].role_arn] | join(" ")' <<< "${PERSONAS_JSON}")"
 
 # Lake Formation grants held by the personas, across the whole catalog. Prints "null" when
-# the call is refused (only a Lake Formation admin may list every grant), never a false 0.
+# the call is refused. A 0 is NOT proof on its own: ListPermissions filters its answer by the
+# caller's permissions, and once the destroy has cleared the admins the caller may see nothing.
+# The direct checks below (buckets, databases, WorkGroups, roles, registrations) are the proof.
 lf_persona_grants() {
   local out n
   out="$(aws_cli lakeformation list-permissions --output json 2>/dev/null)" || { printf 'null'; return 0; }

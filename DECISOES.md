@@ -667,7 +667,9 @@ mostraria exposição que não existia.
   antes de alterá-las, e o `destroy.sh` as restaura.
 - **S3 direto também é negado.** Ler um bucket direto no S3 contornaria o Lake Formation, então o
   `check_access.sh` tenta isso como cada perfil: as **9** leituras são negadas, porque um perfil
-  só chega aos dados pelo Athena, com credenciais que o Lake Formation entrega por consulta.
+  só chega aos dados pelo Athena, com credenciais que o Lake Formation entrega por consulta. Aqui
+  quem nega é o IAM, que não dá a nenhum perfil permissão S3 nos buckets do lake; pelo Athena, com
+  IAM idêntico, quem nega é o Lake Formation.
 - **Alcance do grant: a camada inteira.** O SELECT de um perfil vale para todas as tabelas da
   camada, as atuais e as futuras (`wildcard`): uma tabela nova na refined fica legível para o
   `business-user` com **0** grants novos. O que aceitamos: nada que entre numa camada nasce
@@ -705,7 +707,8 @@ conta e grava `destroy-check.json`. Os dois arquivos levam o `run_id` da execuç
 | Apply do zero | **74 recursos** criados, com **0** no state antes do apply (`apply-check.json`) |
 | Aceite antes do destroy (`verify_run.sh`, lake no ar) | **48 de 48** critérios (`verifica-output.txt`) |
 | Destroy da mesma execução | `Destroy complete! Resources: 74 destroyed` — os mesmos 74 do apply (`destroy-check.json`) |
-| Recursos conferidos na AWS depois do destroy | **19** (4 buckets, 3 bancos Glue, 4 WorkGroups, 4 papéis IAM, 3 registros no Lake Formation e os grants dos perfis no Lake Formation: **10** antes, **0** depois) |
+| Recursos conferidos na AWS depois do destroy | **18** direto na AWS (4 buckets, 3 bancos Glue, 4 WorkGroups, 4 papéis IAM, 3 registros no Lake Formation) |
+| Grants dos perfis no Lake Formation, listados antes e depois | **10** → **0**, leitura fraca: o `ListPermissions` filtra a resposta pela permissão de quem chama, e o destroy tira os admins do Lake Formation. O `destroy-check.json` conta essa leitura como a 19ª conferência; a prova são as 18 diretas. Também não explicamos por que a listagem deu 10 se o state tinha 12 |
 | Órfãos | **0**, e as configurações do Lake Formation da conta restauradas |
 
 **Por que nessa ordem:** as seções 4 e 5 do `verifica.sh` medem com o lake no ar, então o aceite
@@ -734,7 +737,7 @@ quatro grupos e as mesmas variações máximas, e é ele que identifica os fabri
 
 **Por quê:**
 
-- **n ≥ 10:** a partir de 10 CVEs, a média de nenhum fabricante andou mais que 0,05 em 30 dias
+- **n ≥ 10:** a partir de 10 CVEs, a média de nenhum fabricante andou mais que 0,053 em 30 dias
   (QNAP, com 11). Abaixo de 10, chegou a 0,64 e 0,11. A Collabora tem 1 CVE, reavaliada de 0,12
   para 0,76. A média da Broadcom subiu de 0,11 para 0,21 enquanto o portfólio passava de 5 para 7
   CVEs dentro da janela. Uma média dessas descreve uma CVE, não o fabricante. Na Parte 1, uma proporção
@@ -769,20 +772,21 @@ dia em que roda, e nenhuma execução pode ser refeita. A consulta da Parte 1 us
 `date_add('month', -12, current_date)`. Ancorada nos dados, a resposta só muda quando os dados
 mudam.
 
-**Por que a janela de referência termina em 2026-11-24, e não no dia mais novo:** em 2026-11-25 o
-EPSS mudou de patamar com o mesmo `model_version` (v2026.06.15). Medido localmente nos arquivos
-publicados:
+**Por que a janela de referência termina em 2026-11-24, e não no dia mais novo:** de 2026-11-25 a
+2026-11-30 o EPSS deu notas mais baixas para quase tudo, com o mesmo `model_version` (v2026.06.15),
+e em 2026-12-01 voltou ao normal. Medido localmente nos arquivos publicados, depois da execução:
 
-| CVEs com EPSS ≥ 0,10, população inteira do EPSS | 2026-11-24 | 2026-11-25 | 2026-11-26 |
-|---|---|---|---|
-| Contagem | **17.783** | **15.126** (−14,9%) | **15.134** |
-| Percentil 99 do EPSS | 0,534 | 0,415 | 0,415 |
+| População inteira do EPSS | 2026-11-24 | 2026-11-25 | 2026-11-30 | 2026-12-01 |
+|---|---|---|---|---|
+| CVEs com EPSS ≥ 0,10 | **17.783** | **15.126** (−14,9%) | **15.150** | **17.844** |
+| Percentil 99 do EPSS | 0,534 | 0,415 | 0,416 | 0,533 |
 
-Uma janela que atravessa 2026-11-25 mistura dois patamares, e a média do último dia, a que o
-slide mostra, descreveria a mudança da fonte e não os fabricantes: de um dia para o outro, Ivanti
-0,81 → 0,57 e Fortinet 0,59 → 0,27. O dia 2026-11-24 fecha a última janela de 30 dias inteira
-antes da mudança. A coluna de linhagem `model_version` não pega uma mudança assim; uma checagem
-diária de patamar (a contagem de CVEs com EPSS ≥ 0,10) pegaria.
+Uma janela que termine dentro desse trecho mostraria a queda da fonte, e não os fabricantes: a
+média do último dia, a que o slide mostra, vai de 0,81 → 0,57 → 0,82 na Ivanti e de 0,59 → 0,27 →
+0,61 na Fortinet. O dia 2026-11-24 fecha a última janela de 30 dias inteira antes dela. Não sabemos
+a causa. Em 2026-11-26, com dois dias de dado, este arquivo chamou a queda de mudança de patamar;
+os dias seguintes mostraram que foi temporária. A coluna de linhagem `model_version` não pega uma
+mudança assim; uma checagem diária de nível (a contagem de CVEs com EPSS ≥ 0,10) pegaria.
 
 ---
 
@@ -803,6 +807,6 @@ diária de patamar (a contagem de CVEs com EPSS ≥ 0,10) pegaria.
 | 21 | Point-in-time | **47** CVEs fora do lugar sem a regra |
 | 22 | Lake Formation | **9 de 9** combinações iguais à matriz; **9 de 9** leituras diretas no S3 negadas |
 | 23 | Guardrails | **200 MB** / **100 MB** (folga medida 2,4× / 1,8×) |
-| 24 | Destroy | **74** recursos criados do zero e **74** destruídos, **0** órfãos em 19 conferidos na AWS |
+| 24 | Destroy | **74** recursos criados do zero e **74** destruídos, **0** órfãos em 18 conferidos direto na AWS |
 | 25 | Amostra mínima | média só com n ≥ **10**: variação máxima 0,05 em 30 dias, contra 0,64 com n < 10 |
-| 26 | Janela ancorada nos dados | 332 ancorada; com `current_date`, **342** hoje e **339** na entrega, sem dado novo |
+| 26 | Janela ancorada nos dados | 332 ancorada; com `current_date`, **342** em 2026-11-26 e **339** na entrega, sem dado novo |

@@ -17,16 +17,17 @@ to one must be mirrored in the other. The Part 2 stylesheet is the Part 1 one pl
 ## Part 2 deck — structure
 
 Eight slides for the five-minute hard cutoff (~37 s each). The HTML comment above every slide names
-its presenter, so each member defends at least one decision (the guide's individual defense):
+its presenter. Four members present (decided on 2026-12-01); the professor may still ask any of
+the six to defend a decision (the guide's individual defense):
 
 | # | Slide | Presenter | Guide item |
 |---|---|---|---|
 | 1 | Cover: the business question as the title | Bruno | Scenario |
 | 2 | Why EPSS: Part 1 sat below the 10 MB billing floor; 84.9 MB in 30 days | Bruno | Scenario and question |
-| 3 | Architecture: collect → raw → trusted → refined, 74 resources | Emanuel | Architecture |
-| 4 | Lake Formation: 3×3 matrix, 9 of 9 measured; 9 of 9 direct S3 reads denied | Emanuel | Layers + access |
-| 5 | Partitioning (29×) and idempotency (411,908 → 411,908) | Igor · Leonardo | Decisions |
-| 6 | The answer: Microsoft leads volume, Ivanti leads probability in the top 10 (0.81 vs Apple 0.14) | Victor | Question answered |
+| 3 | Architecture: collect → raw → trusted → refined, 74 resources | Bruno | Architecture |
+| 4 | Lake Formation: 3×3 matrix, 9 of 9 measured; 9 of 9 direct S3 reads denied | Leonardo | Layers + access |
+| 5 | Partitioning (29×) and idempotency (411,908 → 411,908) | Leonardo | Decisions |
+| 6 | The answer: Microsoft leads volume, Ivanti leads probability in the top 10 (0.81 vs Apple 0.14) | Emanuel | Question answered |
 | 7 | Cost target in bytes: 167,244 B against 491,520 B, raw vs trusted vs refined | Vinícius | Measured cost |
 | 8 | Demo: real terminal output of the reference run (apply, backfill, query on three layers, acceptance + destroy) | Vinícius | Demo |
 
@@ -84,7 +85,7 @@ graphics"** — otherwise the orange bars and accent rules disappear. The page b
 
 - [x] Reference run, in this order: destroy -> `run_all.sh --yes --days 30 --to 2026-11-24` (apply
       from zero) -> documents updated -> `verify_run.sh` 48/0 -> `destroy.sh` 0 orphans
-      (2026-11-26; the window stops before EPSS's level shift of 2026-11-25, decision 26). Re-running `run_all.sh` replaces every per-run evidence file
+      (2026-11-26; the window stops before the EPSS dip of 2026-11-25 to 11-30, decision 26). Re-running `run_all.sh` replaces every per-run evidence file
       with a new run id, so it is only done again on purpose, followed by the same document pass.
 - [x] Render with `scripts/build_pdf.sh` and confirm 8 pages each.
 - [ ] Rehearse with a timer: five minutes is a hard cutoff; each member should be able to defend

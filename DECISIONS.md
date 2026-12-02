@@ -592,7 +592,9 @@ restores them.
 
 Reading a bucket straight from S3 would bypass Lake Formation, so `check_access.sh` also tries it
 as every persona: all **9** reads are denied, because a persona reaches data only through Athena,
-with credentials Lake Formation vends per query.
+with credentials Lake Formation vends per query. Here the denial comes from IAM, which gives no
+persona any S3 permission on the lake buckets; through Athena, with identical IAM, it comes from
+Lake Formation.
 
 - **Grant scope: the whole layer.** A persona's SELECT covers every table of its layer, current
   and future (`wildcard`): a new table in refined is readable by `business-user` with **0** new
@@ -617,10 +619,15 @@ cancelled — on purpose: long analyses belong on refined, which reads kilobytes
 ## 24. Destroy with no orphans
 
 The reference run starts from a destroyed lake and ends with a teardown checked in AWS.
-`deploy.sh` records what the apply created (`apply-check.json`); `destroy.sh` checks **19**
-resources in AWS after `terraform destroy` (4 buckets, 3 Glue databases, 4 WorkGroups, 4 IAM roles,
-3 Lake Formation registrations, and the personas' Lake Formation grants: **10** before, **0** after), restores the Lake Formation settings and writes
-`destroy-check.json`. Both files carry the run's `run_id`.
+`deploy.sh` records what the apply created (`apply-check.json`); `destroy.sh` checks **18**
+resources directly in AWS after `terraform destroy` (4 buckets, 3 Glue databases, 4 WorkGroups,
+4 IAM roles, 3 Lake Formation registrations), restores the Lake Formation settings and writes
+`destroy-check.json`. Both files carry the run's `run_id`. It also lists the personas' Lake
+Formation grants, **10** before and **0** after, and `destroy-check.json` counts that listing as
+a 19th check. It is a weaker one: `ListPermissions` filters its answer by the caller's
+permissions, and the destroy removes the Lake Formation admins, so a 0 after it is not proof by
+itself. The 18 direct checks are. We also have no explanation for reading 10 grants while the
+state held 12.
 
 - Apply from scratch: **74 resources** created, with **0** in the state before the apply
   (`apply-check.json`).
@@ -654,7 +661,7 @@ the same largest changes, and it is what names the vendors below.
 
 **Why:**
 
-- **n >= 10:** from 10 CVEs up, no vendor's average moved more than 0.05 in 30 days (QNAP, with
+- **n >= 10:** from 10 CVEs up, no vendor's average moved more than 0.053 in 30 days (QNAP, with
   11). Below 10 it moved up to 0.64 and 0.11: Collabora has 1 CVE, re-scored from 0.12 to 0.76;
   Broadcom's average rose from 0.11 to 0.21 while its portfolio grew from 5 to 7 CVEs inside the
   window. Such an average describes one CVE, not the vendor. Part 1 showed a ratio like
@@ -687,20 +694,21 @@ the day it runs, and no run can be reproduced. The Part 1 query used
 `date_add('month', -12, current_date)`. Anchored on the data, the answer changes only when the data
 does.
 
-**Why the reference window ends on 2026-11-24, not on the newest day.** On 2026-11-25 EPSS
-changed level with the same `model_version` (v2026.06.15). Measured locally on the published
-files:
+**Why the reference window ends on 2026-11-24, not on the newest day.** From 2026-11-25 to
+2026-11-30 EPSS scored lower across the board, with the same `model_version` (v2026.06.15), and on
+2026-12-01 it was back. Measured locally on the published files, after the run:
 
-| CVEs with EPSS >= 0.10, whole EPSS population | 2026-11-24 | 2026-11-25 | 2026-11-26 |
-|---|---|---|---|
-| Count | **17,783** | **15,126** (-14.9%) | **15,134** |
-| 99th percentile of EPSS | 0.534 | 0.415 | 0.415 |
+| Whole EPSS population | 2026-11-24 | 2026-11-25 | 2026-11-30 | 2026-12-01 |
+|---|---|---|---|---|
+| CVEs with EPSS >= 0.10 | **17,783** | **15,126** (-14.9%) | **15,150** | **17,844** |
+| 99th percentile of EPSS | 0.534 | 0.415 | 0.416 | 0.533 |
 
-A window that crosses 2026-11-25 averages two regimes, and the slide's last-day mean would
-describe the shift, not the vendors: Ivanti 0.81 -> 0.57 and Fortinet 0.59 -> 0.27 from one day to
-the next. 2026-11-24 closes the last 30-day window entirely before it. The `model_version`
-lineage column cannot catch a shift like this; a daily level check (the count of CVEs with EPSS
->= 0.10) would.
+A window ending inside that stretch would show the source's dip, not the vendors: the slide's
+last-day mean of Ivanti goes 0.81 -> 0.57 -> 0.82, Fortinet's 0.59 -> 0.27 -> 0.61. 2026-11-24
+closes the last 30-day window entirely before it. We do not know the cause. On 2026-11-26, with two
+days in hand, this file called it a level shift; the following days showed it was temporary. The
+`model_version` lineage column cannot catch a change like this; a daily level check (the count of
+CVEs with EPSS >= 0.10) would.
 
 ## Summary (Part 2)
 
@@ -719,6 +727,6 @@ lineage column cannot catch a shift like this; a daily level check (the count of
 | 21 | Point-in-time | **47** CVEs misplaced without the rule |
 | 22 | Lake Formation | **9 of 9** combinations match; **9 of 9** direct S3 reads denied |
 | 23 | Guardrails | **200 MB** / **100 MB** (measured headroom 2.4x / 1.8x) |
-| 24 | Destroy | **74** resources created from scratch and **74** destroyed, **0** orphans in 19 checked in AWS |
+| 24 | Destroy | **74** resources created from scratch and **74** destroyed, **0** orphans in 18 checked directly in AWS |
 | 25 | Minimum sample | average only with n >= **10**: largest change 0.05 in 30 days, vs 0.64 with n < 10 |
-| 26 | Window anchored on data | 332 anchored; with `current_date`, **342** today and **339** at delivery, with no new data |
+| 26 | Window anchored on data | 332 anchored; with `current_date`, **342** on 2026-11-26 and **339** at delivery, with no new data |
