@@ -15,7 +15,9 @@ vulnerabilities to be exploited over a 30-day window — and what does answering
 
 > **Status.** Part 1 (AV1) was submitted and presented on 2026-10-05 — signed tag
 > [`av1-entrega`](https://github.com/brunoribeirol/eda262-projeto-g07/tree/av1-entrega).
-> Part 2 (AV2, due 2026-12-02) is implemented in `parte-2/` and `scripts/part-2/`. Reference run
+> Part 2 (AV2) was submitted and presented on 2026-12-02 — signed tag
+> [`av2-entrega`](https://github.com/brunoribeirol/eda262-projeto-g07/tree/av2-entrega). The course
+> is finished. Part 2 is implemented in `parte-2/` and `scripts/part-2/`. Reference run
 > `20261126T150713Z` (us-east-1, EPSS window 2026-10-26 to 2026-11-24): 74 resources applied from
 > scratch, cost target met (167,244 B scanned against 491,520 B, USD 0.00004768), identical answers
 > on the three layers, idempotency, the 9-cell access matrix and 9 of 9 direct S3 reads denied,
@@ -269,7 +271,6 @@ verificacao/verifica.sh --parte 1
 
 ## Known limitations
 
-- The teardown figure of decision 24 (`PENDENTE` in `DECISOES.md`) is measured on the final destroy.
 - One Lake Formation configuration per account: do not deploy two workspaces of `parte-2/` in the
   same account.
 - Refined days built incrementally use the KEV snapshot current at build time (recorded per row in

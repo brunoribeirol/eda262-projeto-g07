@@ -16,7 +16,9 @@ responder isso no Athena?
 
 > **Status.** A Parte 1 (AV1) foi entregue e apresentada em 05/10/2026 — tag assinada
 > [`av1-entrega`](https://github.com/brunoribeirol/eda262-projeto-g07/tree/av1-entrega).
-> A Parte 2 (AV2, prazo 02/12/2026) está implementada em `parte-2/` e `scripts/part-2/`. Execução
+> A Parte 2 (AV2) foi entregue e apresentada em 02/12/2026 — tag assinada
+> [`av2-entrega`](https://github.com/brunoribeirol/eda262-projeto-g07/tree/av2-entrega). A
+> disciplina terminou. A Parte 2 está implementada em `parte-2/` e `scripts/part-2/`. Execução
 > de referência `20261126T150713Z` (us-east-1, janela EPSS de 26/10 a 24/11/2026): 74 recursos
 > criados do zero, meta de custo cumprida (167.244 B varridos contra 491.520 B, USD 0,00004768),
 > respostas idênticas nas três camadas, idempotência, matriz de acesso de 9 células e 9 de 9
@@ -272,7 +274,6 @@ verificacao/verifica.sh --parte 1
 
 ## Limitações conhecidas
 
-- O número de destruição da decisão 24 (`PENDENTE` no `DECISOES.md`) é medido na destruição final.
 - Uma configuração de Lake Formation por conta: não provisione dois workspaces de `parte-2/` na
   mesma conta.
 - Dias da refined construídos de forma incremental usam o snapshot do KEV vigente no momento da

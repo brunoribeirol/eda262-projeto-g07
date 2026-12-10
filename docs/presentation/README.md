@@ -88,5 +88,6 @@ graphics"** — otherwise the orange bars and accent rules disappear. The page b
       (2026-11-26; the window stops before the EPSS dip of 2026-11-25 to 11-30, decision 26). Re-running `run_all.sh` replaces every per-run evidence file
       with a new run id, so it is only done again on purpose, followed by the same document pass.
 - [x] Render with `scripts/build_pdf.sh` and confirm 8 pages each.
-- [ ] Rehearse with a timer: five minutes is a hard cutoff; each member should be able to defend
-      any decision in `DECISOES.md` (the professor picks one at random).
+- [x] Present: done on 2026-12-02 by the four presenters of the table above. Five minutes is a
+      hard cutoff, and any member can be asked to defend any decision in `DECISOES.md` (the
+      professor picks one at random).
